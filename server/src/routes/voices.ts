@@ -1415,6 +1415,10 @@ export async function applyOverrideToCastFiles(
       }
       const normalised = normaliseCastCharacter(original);
       const replacement: CastCharacter = { ...normalised };
+      /* #6409 — a designed name (`qwen-<uuid>`) names a voice file keyed by that uuid, so a
+         row that takes it must carry the uuid too. A no-uuid row reaching here (no library
+         slot, not separated) would otherwise get the name alone and point at a missing file. */
+      if (designedUuid && !replacement.voiceUuid) replacement.voiceUuid = designedUuid;
       if (override === null) {
         delete replacement.overrideTtsVoices;
       } else {

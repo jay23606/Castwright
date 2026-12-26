@@ -150,6 +150,17 @@ describe("a separated voice's designed override leaves the declined book's libra
   });
 });
 
+describe('a designed-voice propagation onto a no-uuid row (#6409)', () => {
+  it('a designed-voice propagation never writes a name onto a no-uuid row without its voiceUuid', async () => {
+    writeBook('Book One', 1, bookOneId, wren());
+    writeBook('Book Two', 2, bookTwoId, bookTwoRow());
+    expect((await putSeries()).status).toBe(204);
+    const one = readRow('Book One');
+    expect(one.overrideTtsVoices.qwen.name).toBe(`qwen-${U}`);
+    expect(one.voiceUuid).toBe(U);
+  });
+});
+
 describe("a separated voice's designed override ignores the declined book's clone (#4067, pass 5)", () => {
   const seedDeclinedClone = async () => {
     await recordSeparatedVoice(U);
